@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Registration</title>
+
+<style>
+* {
+    font-family: Arial;
+}
+body {
+    background: lightblue;
+}
+form {
+    background: white;
+    width: 500px;
+    padding: 25px;
+    margin: auto;
+}
+h2 {
+    text-align: center;
+    color: navy;
+}
+label {
+    display: inline-block;
+    width: 150px;
+    margin-bottom: 15px;
+}
+input, select {
+    padding: 7px;
+}
+button {
+    padding: 8px 15px;
+    background: navy;
+    color: white;
+}
+button:hover {
+    background: blue;
+}
+</style>
+</head>
+
+<body>
+
+<form>
+<h2>Student Registration</h2>
+
+<label>Full Name</label>
+<input type="text"><br>
+
+<label>Username</label>
+<input type="text"><br>
+
+<label>Phone Number</label>
+<input type="tel"><br>
+
+<label>Password</label>
+<input type="password"><br>
+
+<label>Confirm Password</label>
+<input type="password"><br>
+
+<label>Email</label>
+<input type="email"><br>
+
+<label>Gender</label>
+<input type="radio" name="g"> Male
+<input type="radio" name="g"> Female<br><br>
+
+<label>Date of Birth</label>
+<input type="date"><br>
+
+<label>Course</label>
+<select>
+<option>B.Tech</option>
+<option>BCA</option>
+<option>MCA</option>
+</select><br><br>
+
+<label> </label>
+<input type="checkbox"> Accept Terms<br><br>
+
+<label></label>
+<button type="submit">Register</button>
+<button type="reset">Clear</button>
+
+</form>
+</body>
+</html>

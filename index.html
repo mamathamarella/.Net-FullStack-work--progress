@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRGEC | Smart Attendance System</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,Arial,sans-serif}
+body{background:#f2f5fb;color:#18243a}
+header{background:linear-gradient(110deg,#101e42,#174d86);color:white;padding:22px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;border-radius:14px;background:#fff;color:#174d86;display:grid;place-items:center;font-size:19px;font-weight:800}
+header h2{font-size:20px}
+header p{font-size:12px;color:#d7e5ff;margin-top:4px}
+.status{background:#ffffff20;padding:9px 14px;border-radius:20px;font-size:12px}
+main{max-width:1200px;margin:30px auto;padding:0 20px}
+.welcome{margin-bottom:24px}
+.welcome h1{font-size:27px;color:#142b50}
+.welcome p{color:#718096;margin-top:7px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px}
+.stat,.panel{background:white;padding:22px;border-radius:16px;box-shadow:0 5px 22px #152c5010}
+.stat small{color:#718096}
+.stat h2{font-size:28px;margin-top:10px;color:#174d86}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+.panel h3{margin-bottom:18px;color:#18345c}
+label{display:block;font-size:13px;font-weight:600;margin:13px 0 7px}
+input{width:100%;padding:12px;border:1px solid #dce3ed;border-radius:9px;outline:none}
+input:focus{border-color:#2876c7}
+button{border:0;padding:12px 16px;border-radius:9px;background:#1764ad;color:white;font-weight:600;cursor:pointer;margin-top:12px}
+button:hover{background:#104c87}
+.secondary{background:#e9f1fb;color:#174d86}
+.secondary:hover{background:#d9e9fb}
+.danger{background:#bd3945}
+.full{width:100%}
+#video{width:100%;background:#101e32;border-radius:12px;min-height:230px;object-fit:cover;margin-top:12px}
+#cameraMessage{font-size:12px;color:#718096;margin-top:10px}
+.result{background:#f1f6fc;border-radius:10px;padding:15px;margin-top:15px;line-height:1.8;font-size:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.actions button{flex:1}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+th,td{padding:12px 9px;border-bottom:1px solid #edf0f5;text-align:left}
+th{background:#f4f7fb;color:#38516f}
+.tablewrap{overflow-x:auto}
+.note{font-size:12px;color:#718096;line-height:1.6;margin-top:13px}
+footer{text-align:center;padding:25px;color:#8491a5;font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">SR</div>
+  <div>
+   <h2>SRGEC Smart Attendance</h2>
+   <p>Seshadri Rao Gudlavalleru Engineering College</p>
+  </div>
+ </div>
+ <div class="status" id="systemStatus">System Initializing...</div>
+</header>
+
+<main>
+ <section class="welcome">
+  <h1>Face Recognition Attendance</h1>
+  <p>Smart • Secure • Automated Student Attendance Management</p>
+ </section>
+
+ <section class="stats">
+  <div class="stat"><small>Registered Students</small><h2 id="studentCount">0</h2></div>
+  <div class="stat"><small>Today's Attendance</small><h2 id="attendanceCount">0</h2></div>
+  <div class="stat"><small>Recognition Status</small><h2 style="font-size:19px" id="recognitionStatus">Waiting</h2></div>
+ </section>
+
+ <section class="layout">
+  <div class="panel">
+   <h3>01 / Student Verification</h3>
+
+   <label>Enter Student Roll Number</label>
+   <input id="rollNumber" placeholder="Example: 23B81A1201">
+
+   <button class="full" onclick="verifyStudent()">Verify Student Details</button>
+
+   <div id="studentDetails" class="result">
+    Student information will appear here.
+   </div>
+
+   <h3 style="margin-top:25px">02 / Face Recognition Camera</h3>
+   <video id="video" autoplay muted playsinline></video>
+
+   <div class="actions">
+    <button onclick="startCamera()">Start Camera</button>
+    <button class="secondary" onclick="stopCamera()">Stop Camera</button>
+   </div>
+
+   <button class="full" onclick="recognizeFace()">Recognize & Mark Attendance</button>
+   <p id="cameraMessage">Upload student data and start the camera.</p>
+  </div>
+
+  <div class="panel">
+   <h3>03 / College Database Setup</h3>
+
+   <label>Upload Authorized Student Excel File</label>
+   <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
+   <button class="full" onclick="loadExcel()">Import Student Database</button>
+
+   <label style="margin-top:22px">Upload Existing Student Photos</label>
+   <input type="file" id="photoFiles" accept="image/*" multiple>
+   <p class="note">Photo filenames must match student roll numbers. Example: 23B81A1201.jpg</p>
+
+   <button class="full secondary" onclick="loadPhotos()">Load Student Photos</button>
+
+   <div class="result" id="databaseStatus">
+    Database not loaded.
+   </div>
+
+   <h3 style="margin-top:25px">04 / Attendance Records</h3>
+   <div class="tablewrap">
+    <table>
+     <thead>
+      <tr><th>Roll Number</th><th>Name</th><th>Time</th></tr>
+     </thead>
+     <tbody id="attendanceTable">
+      <tr><td colspan="3">No attendance records yet.</td></tr>
+     </tbody>
+    </table>
+   </div>
+
+   <button class="full" onclick="downloadAttendance()">Download Attendance CSV</button>
+  </div>
+ </section>
+
+ <p class="note">
+  Privacy: Use only college-authorized student records and photographs.
+  This prototype stores data in the current browser session and is not a production attendance database.
+ </p>
+</main>
+
+<footer>© SRGEC Smart Attendance System | Academic Project Prototype</footer>
+
+<script>
+let students = [];
+let photos = {};
+let attendance = [];
+let cameraStream = null;
+let modelsReady = false;
+let selectedStudent = null;
+
+const video = document.getElementById("video");
+
+async function loadModels(){
+ try{
+  document.getElementById("systemStatus").textContent="Loading Face Models...";
+  const MODEL_URL="https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
+  await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+  await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+  await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+  modelsReady=true;
+  document.getElementById("systemStatus").textContent="Face Models Ready";
+ }catch(e){
+  document.getElementById("systemStatus").textContent="Model Loading Failed";
+  document.getElementById("cameraMessage").textContent="Could not load face models. Check internet connection.";
+ }
+}
+window.addEventListener("load",loadModels);
+
+function loadExcel(){
+ const file=document.getElementById("excelFile").files[0];
+ if(!file){alert("Please select an Excel file.");return;}
+ const reader=new FileReader();
+ reader.onload=e=>{
+  try{
+   const workbook=XLSX.read(e.target.result,{type:"array"});
+   const sheet=workbook.Sheets[workbook.SheetNames[0]];
+   const rows=XLSX.utils.sheet_to_json(sheet,{defval:""});
+   students=rows.map(row=>{
+    const normalized={};
+    Object.keys(row).forEach(k=>normalized[k.trim().toLowerCase()]=row[k]);
+    return {
+     roll:String(normalized.rollnumber||normalized["roll number"]||normalized.roll||"").trim(),
+     name:String(normalized.name||normalized.studentname||normalized["student name"]||"").trim(),
+     year:String(normalized.year||normalized.academicyear||"").trim(),
+     branch:String(normalized.branch||normalized.department||"").trim(),
+     section:String(normalized.section||"").trim()
+    };
+   }).filter(s=>s.roll&&s.name);
+   document.getElementById("studentCount").textContent=students.length;
+   document.getElementById("databaseStatus").textContent=students.length+" students imported successfully.";
+  }catch(err){alert("Excel file could not be read. Check the column headings.");}
+ };
+ reader.readAsArrayBuffer(file);
+}
+
+function loadPhotos(){
+ const files=document.getElementById("photoFiles").files;
+ if(!files.length){alert("Please select student photos.");return;}
+ photos={};
+ for(const file of files){
+  const roll=file.name.substring(0,file.name.lastIndexOf(".")).trim().toLowerCase();
+  photos[roll]=file;
+ }
+ document.getElementById("databaseStatus").textContent=
+ students.length+" students | "+Object.keys(photos).length+" photos loaded.";
+}
+
+function verifyStudent(){
+ const roll=document.getElementById("rollNumber").value.trim();
+ selectedStudent=students.find(s=>s.roll.toLowerCase()===roll.toLowerCase());
+ const box=document.getElementById("studentDetails");
+ if(!selectedStudent){
+  box.textContent="Student not found. Check the roll number or Excel database.";
+  return;
+ }
+ box.innerHTML="<b>Name:</b> "+escapeHTML(selectedStudent.name)+
+ "<br><b>Roll Number:</b> "+escapeHTML(selectedStudent.roll)+
+ "<br><b>Year:</b> "+escapeHTML(selectedStudent.year)+
+ "<br><b>Branch:</b> "+escapeHTML(selectedStudent.branch)+
+ "<br><b>Section:</b> "+escapeHTML(selectedStudent.section);
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function startCamera(){
+ try{
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+  video.srcObject=cameraStream;
+  document.getElementById("cameraMessage").textContent="Camera started. Position your face clearly.";
+ }catch(e){
+  alert("Camera access denied. Use localhost or HTTPS and allow camera permission.");
+ }
+}
+
+function stopCamera(){
+ if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+ cameraStream=null;
+ video.srcObject=null;
+ document.getElementById("cameraMessage").textContent="Camera stopped.";
+}
+
+async function recognizeFace(){
+ if(!modelsReady){alert("Face models are not ready. Check your internet connection.");return;}
+ if(!selectedStudent){alert("First enter and verify a student roll number.");return;}
+ if(!cameraStream){alert("Please start the camera.");return;}
+
+ const photo=photos[selectedStudent.roll.toLowerCase()];
+ if(!photo){alert("Photo not found. Photo filename must match the roll number.");return;}
+
+ const today=new Date().toLocaleDateString("en-CA");
+ if(attendance.some(a=>a.roll===selectedStudent.roll&&a.date===today)){
+  alert("Attendance already marked for this student today.");
+  return;
+ }
+
+ try{
+  document.getElementById("recognitionStatus").textContent="Checking...";
+  const referenceImage=await faceapi.bufferToImage(photo);
+  const reference=await faceapi.detectSingleFace(referenceImage,new faceapi.TinyFaceDetectorOptions())
+   .withFaceLandmarks().withFaceDescriptor();
+  const live=await faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions())
+   .withFaceLandmarks().withFaceDescriptor();
+
+  if(!reference||!live){
+   alert("Face not detected. Try again with a clear front-facing photo.");
+   document.getElementById("recognitionStatus").textContent="Retry";
+   return;
+  }
+
+  const distance=faceapi.euclideanDistance(reference.descriptor,live.descriptor);
+  if(distance<0.50){
+   const now=new Date();
+   attendance.push({
+    roll:selectedStudent.roll,
+    name:selectedStudent.name,
+    date:today,
+    time:now.toLocaleTimeString()
+   });
+   renderAttendance();
+   document.getElementById("recognitionStatus").textContent="Matched";
+   document.getElementById("cameraMessage").textContent="Face matched. Attendance marked successfully.";
+   alert("Attendance marked successfully for "+selectedStudent.name);
+  }else{
+   document.getElementById("recognitionStatus").textContent="Not Matched";
+   alert("Face does not match the uploaded student photo.");
+  }
+ }catch(e){
+  console.error(e);
+  alert("Recognition failed. Check camera and photo format.");
+  document.getElementById("recognitionStatus").textContent="Error";
+ }
+}
+
+function renderAttendance(){
+ document.getElementById("attendanceCount").textContent=attendance.filter(a=>a.date===new Date().toLocaleDateString("en-CA")).length;
+ document.getElementById("attendanceTable").innerHTML=attendance.map(a=>
+ "<tr><td>"+escapeHTML(a.roll)+"</td><td>"+escapeHTML(a.name)+"</td><td>"+escapeHTML(a.time)+"</td></tr>"
+ ).join("");
+}
+
+function downloadAttendance(){
+ if(!attendance.length){alert("No attendance records to download.");return;}
+ const csv=[["Roll Number","Student Name","Date","Time"],...attendance.map(a=>[a.roll,a.name,a.date,a.time])]
+ .map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="SRGEC_Attendance.csv";
+ link.click();
+ URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
