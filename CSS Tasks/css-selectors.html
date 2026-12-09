@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Course Information</title>
+
+    <style>
+
+        /* 1. Universal Selector */
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #eef2f7;
+            margin: 0;
+            padding: 15px;
+        }
+
+        /* 2. Element Selector */
+        p {
+            color: #555;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        /* 3. ID Selector */
+        #main-heading {
+            background-color: #173b67;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        /* 4. Class Selector */
+        .section {
+            background-color: white;
+            padding: 15px;
+            margin: 18px auto;
+            border-radius: 10px;
+            max-width: 800px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        /* 5. Grouping Selector */
+        h1, h2 {
+            color: #173b67;
+        }
+
+        /* Keep the main heading white */
+        #main-heading {
+            color: white;
+        }
+
+        /* 6. Descendant Selector */
+        div p {
+            font-style: italic;
+        }
+
+        /* 7. Child Selector */
+        div > p {
+            border-left: 3px solid #008c95;
+            padding-left: 10px;
+        }
+
+        /* 8. Adjacent Sibling Selector */
+        h2 + p {
+            color: #008c95;
+            font-weight: bold;
+        }
+
+        /* 9. General Sibling Selector */
+        h2 ~ p {
+            letter-spacing: 0.5px;
+        }
+
+        /* 10. Attribute Selector */
+        input[type="text"] {
+            border: 2px solid #008c95;
+            background-color: #f0ffff;
+        }
+
+        /* 11. Pseudo-class Selectors */
+
+        /* Hover */
+        button:hover {
+            background-color: #173b67;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Focus */
+        input:focus {
+            outline: 3px solid #8ecae6;
+            background-color: #fffde7;
+        }
+
+        /* First Child */
+        li:first-child {
+            color: green;
+            font-weight: bold;
+        }
+
+        /* Last Child */
+        li:last-child {
+            color: red;
+            font-weight: bold;
+        }
+
+        /* Nth Child */
+        li:nth-child(2) {
+            background-color: #e0f2f1;
+        }
+
+        /* 12. Pseudo-elements */
+
+        /* First Letter */
+        .description::first-letter {
+            font-size: 28px;
+            color: #008c95;
+            font-weight: bold;
+        }
+
+        /* First Line */
+        .description::first-line {
+            font-weight: bold;
+        }
+
+        /* Before */
+        .course-list::before {
+            content: "Available Courses";
+            display: block;
+            color: #008c95;
+            font-weight: bold;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        /* After */
+        .course-list::after {
+            content: "Choose your favourite course!";
+            display: block;
+            color: #d35400;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        input, select {
+            padding: 10px;
+            margin: 8px 0;
+            width: 100%;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+        }
+
+        button {
+            background-color: #008c95;
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 5px;
+            margin: 8px 5px 0 0;
+        }
+
+        a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            color: gray;
+            padding: 15px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Course Heading -->
+    <h1 id="main-heading">Course Information Portal</h1>
+
+    <!-- Course Description -->
+    <div class="section">
+        <h2>About Our Courses</h2>
+
+        <p class="description">
+            Our courses help students develop technical knowledge
+            and practical skills for their careers.
+        </p>
+
+        <p>
+            Students can select courses based on their interests
+            and career goals.
+        </p>
+    </div>
+
+    <!-- Course List -->
+    <div class="section course-list">
+
+        <h2>Course Details</h2>
+
+        <ul>
+            <li>Java Programming</li>
+            <li>Python Programming</li>
+            <li>Web Development</li>
+            <li>Database Management</li>
+            <li>Machine Learning</li>
+        </ul>
+
+    </div>
+
+    <!-- Student Details -->
+    <div class="section">
+
+        <h2>Student Details</h2>
+
+        <p>Name: Mamatha Marella</p>
+        <p>Department: Computer Science Engineering</p>
+        <p>College: Seshadri Rao Gudlavalleru Engineering College</p>
+        <p>Year: Final Year</p>
+
+    </div>
+
+    <!-- Registration Form -->
+    <div class="section">
+
+        <h2>Course Registration</h2>
+
+        <form>
+
+            <label>Student Name:</label>
+            <input type="text" placeholder="Enter your name">
+
+            <label>Email Address:</label>
+            <input type="email" placeholder="Enter your email">
+
+            <label>Phone Number:</label>
+            <input type="tel" placeholder="Enter your phone number">
+
+            <label>Select Course:</label>
+            <select>
+                <option>Choose a Course</option>
+                <option>Java Programming</option>
+                <option>Python Programming</option>
+                <option>Web Development</option>
+                <option>Machine Learning</option>
+            </select>
+
+            <button type="submit">Register Now</button>
+            <button type="reset">Reset</button>
+
+        </form>
+
+    </div>
+
+    <footer>
+        <p>© 2026 Course Information Portal</p>
+    </footer>
+
+</body>
+</html>
