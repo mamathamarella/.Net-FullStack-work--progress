@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        let arr = [10, 20, 3, 40, null, "java", true];
+        console.log(arr);
+        console.log(arr[5]);
+        // console.log(arr[10]);
+
+        //2. 
+        const arr1 = new Array(10, 20, 30, 40);
+        console.log(arr1);
+
+
+        //   Array Inbuilt Functions : 
+        //   ------------------------
+
+        let prices = [10, 20, 30, 40];
+        //1. push ->to insert new elements at last index
+        prices.push(500, 600, 700)
+        console.log(prices);
+        //2. pop-> to remove use remove single element at last index 
+        prices.pop()
+        prices.pop()
+        console.log(prices);
+        //3. unshift->to insert one or more elements into first index in array
+        prices.unshift(900, 800)
+        console.log(prices);
+        //4. shift->used to remove first index element in array 
+        prices.shift()
+        console.log(prices); //[800, 10, 20, 30, 40, 500]
+        
+        prices.splice(2,0,800,"hello")
+        console.log(prices);    
+        
+        prices.splice(1,6,"javascript")
+        console.log(prices);    
+        prices.splice(1,1)
+        console.log(prices);    
+
+        let arr3=[10,20,30,40];
+        console.log(arr3);
+        console.log( arr3.slice(0,2));    
+        console.log(arr3.join("HELLO"));    
+    
+    </script>
+</body>
+
+</html>
